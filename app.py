@@ -144,21 +144,38 @@ def save_all_data():
     save_json(FAVORITES_FILE, st.session_state.favorites)
 
 NETEASE_RED = "#C20C0C"
-NETEASE_DARK = "#2B2B2B"
-NETEASE_LIGHT = "#333333"
+NETEASE_RED_LIGHT = "#E3242B"
+NETEASE_RED_DARK = "#9B0A0A"
+NETEASE_DARK = "#1F1F1F"
+NETEASE_DARKER = "#181818"
+NETEASE_LIGHT = "#2A2A2A"
+NETEASE_LIGHTER = "#353535"
 NETEASE_GRAY = "#999999"
+NETEASE_GRAY_LIGHT = "#AAAAAA"
 NETEASE_WHITE = "#FFFFFF"
+NETEASE_WHITE_OFF = "#E8E8E8"
 
 CSS = f"""
 <style>
     .stApp {{
-        background-color: #1A1A1A;
+        background: linear-gradient(135deg, #121212 0%, #1A1A1A 50%, #1F1F1F 100%);
         color: {NETEASE_WHITE};
+        min-height: 100vh;
+    }}
+    
+    .main .block-container {{
+        padding-bottom: 120px;
     }}
     
     section[data-testid="stSidebar"] {{
-        background-color: {NETEASE_DARK};
-        width: 250px !important;
+        background: linear-gradient(180deg, {NETEASE_DARKER} 0%, {NETEASE_DARK} 100%);
+        width: 260px !important;
+        border-right: 1px solid rgba(255,255,255,0.05);
+        box-shadow: 2px 0 15px rgba(0,0,0,0.3);
+    }}
+    
+    section[data-testid="stSidebar"] > div:first-child {{
+        background: linear-gradient(180deg, {NETEASE_DARKER} 0%, {NETEASE_DARK} 100%);
     }}
     
     .sidebar-content {{
@@ -166,33 +183,100 @@ CSS = f"""
     }}
     
     .nav-item {{
-        padding: 12px 20px;
-        margin: 4px 10px;
-        border-radius: 6px;
+        padding: 14px 24px;
+        margin: 6px 12px;
+        border-radius: 10px;
         cursor: pointer;
-        transition: all 0.3s ease;
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+    }}
+    
+    .nav-item::before {{
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+        transition: left 0.5s ease;
+    }}
+    
+    .nav-item:hover::before {{
+        left: 100%;
     }}
     
     .nav-item:hover {{
-        background-color: {NETEASE_LIGHT};
+        background: linear-gradient(90deg, {NETEASE_LIGHT} 0%, {NETEASE_LIGHTER} 100%);
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }}
     
     .nav-item.active {{
-        background-color: {NETEASE_RED};
+        background: linear-gradient(90deg, {NETEASE_RED_DARK} 0%, {NETEASE_RED} 100%);
+        box-shadow: 0 4px 15px rgba(194, 12, 12, 0.4);
+        transform: translateX(5px);
+    }}
+    
+    .nav-item.active::after {{
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 4px;
+        height: 60%;
+        background: linear-gradient(180deg, {NETEASE_RED_LIGHT} 0%, {NETEASE_WHITE} 100%);
+        border-radius: 0 3px 3px 0;
     }}
     
     .music-card {{
-        background-color: {NETEASE_DARK};
-        border-radius: 10px;
-        padding: 15px;
-        margin: 10px;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background: linear-gradient(145deg, {NETEASE_DARK} 0%, {NETEASE_LIGHT} 100%);
+        border-radius: 16px;
+        padding: 16px;
+        margin: 12px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         cursor: pointer;
+        border: 1px solid rgba(255,255,255,0.05);
+        position: relative;
+        overflow: hidden;
+    }}
+    
+    .music-card::before {{
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(194, 12, 12, 0.1) 0%, transparent 50%);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+    }}
+    
+    .music-card:hover::before {{
+        opacity: 1;
     }}
     
     .music-card:hover {{
-        transform: translateY(-5px);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4),
+                    0 0 30px rgba(194, 12, 12, 0.15);
+        border-color: rgba(194, 12, 12, 0.3);
+    }}
+    
+    .music-card img {{
+        border-radius: 12px;
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }}
+    
+    .music-card:hover img {{
+        transform: scale(1.05);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.3);
     }}
     
     .player-bar {{
@@ -200,111 +284,480 @@ CSS = f"""
         bottom: 0;
         left: 0;
         right: 0;
-        height: 90px;
-        background-color: {NETEASE_DARK};
-        border-top: 1px solid {NETEASE_LIGHT};
-        z-index: 999;
+        height: 100px;
+        background: linear-gradient(180deg, rgba(31, 31, 31, 0.95) 0%, rgba(24, 24, 24, 0.98) 100%);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-top: 1px solid rgba(255,255,255,0.08);
+        z-index: 9999;
         display: flex;
         align-items: center;
-        padding: 0 20px;
+        padding: 0 24px;
+        box-shadow: 0 -5px 30px rgba(0,0,0,0.5);
+    }}
+    
+    .player-bar::before {{
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(194, 12, 12, 0.5), transparent);
     }}
     
     .progress-bar-container {{
-        height: 4px;
-        background-color: #444;
-        border-radius: 2px;
+        height: 6px;
+        background: linear-gradient(90deg, #2A2A2A 0%, #353535 100%);
+        border-radius: 3px;
         cursor: pointer;
         position: relative;
+        transition: height 0.2s ease;
+        overflow: hidden;
+    }}
+    
+    .progress-bar-container:hover {{
+        height: 10px;
     }}
     
     .progress-bar {{
         height: 100%;
-        background-color: {NETEASE_RED};
-        border-radius: 2px;
+        background: linear-gradient(90deg, {NETEASE_RED_DARK} 0%, {NETEASE_RED} 50%, {NETEASE_RED_LIGHT} 100%);
+        border-radius: 3px;
         transition: width 0.1s ease;
+        position: relative;
+    }}
+    
+    .progress-bar::after {{
+        content: '';
+        position: absolute;
+        right: -3px;
+        top: 50%;
+        transform: translateY(-50%) scale(0);
+        width: 14px;
+        height: 14px;
+        background: {NETEASE_WHITE};
+        border-radius: 50%;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        transition: transform 0.2s ease;
+    }}
+    
+    .progress-bar-container:hover .progress-bar::after {{
+        transform: translateY(-50%) scale(1);
+    }}
+    
+    .progress-bar::before {{
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        animation: shimmer 2s infinite;
+    }}
+    
+    @keyframes shimmer {{
+        0% {{ transform: translateX(-100%); }}
+        100% {{ transform: translateX(100%); }}
     }}
     
     .control-btn {{
-        background: none;
-        border: none;
-        color: {NETEASE_WHITE};
-        font-size: 24px;
+        background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: {NETEASE_WHITE_OFF};
+        font-size: 22px;
         cursor: pointer;
-        padding: 10px;
+        padding: 12px;
         border-radius: 50%;
-        transition: background-color 0.3s ease;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
     }}
     
     .control-btn:hover {{
-        background-color: {NETEASE_LIGHT};
+        background: linear-gradient(145deg, {NETEASE_LIGHT} 0%, {NETEASE_LIGHTER} 100%);
+        transform: scale(1.1);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        border-color: rgba(255,255,255,0.2);
+        color: {NETEASE_WHITE};
     }}
     
-    .play-btn {{
-        background-color: {NETEASE_RED};
-        font-size: 28px;
-        width: 45px;
-        height: 45px;
+    .control-btn:active {{
+        transform: scale(0.95);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }}
+    
+    .play-btn-primary {{
+        background: linear-gradient(145deg, {NETEASE_RED_LIGHT} 0%, {NETEASE_RED} 50%, {NETEASE_RED_DARK} 100%);
+        font-size: 26px;
+        width: 54px;
+        height: 54px;
         display: flex;
         align-items: center;
         justify-content: center;
         border-radius: 50%;
+        border: none;
+        color: {NETEASE_WHITE};
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 6px 20px rgba(194, 12, 12, 0.4);
+        position: relative;
+        overflow: hidden;
     }}
     
-    .search-box {{
-        background-color: {NETEASE_LIGHT};
+    .play-btn-primary::before {{
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.6s ease;
+    }}
+    
+    .play-btn-primary:hover::before {{
+        left: 100%;
+    }}
+    
+    .play-btn-primary:hover {{
+        transform: scale(1.1);
+        box-shadow: 0 10px 30px rgba(194, 12, 12, 0.5),
+                    0 0 40px rgba(194, 12, 12, 0.3);
+    }}
+    
+    .play-btn-primary:active {{
+        transform: scale(0.95);
+        box-shadow: 0 4px 15px rgba(194, 12, 12, 0.4);
+    }}
+    
+    button[data-testid="stBaseButton-secondary"] {{
+        background: linear-gradient(145deg, {NETEASE_DARK} 0%, {NETEASE_LIGHT} 100%);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        padding: 10px 20px;
+        color: {NETEASE_WHITE_OFF};
+        font-weight: 500;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }}
+    
+    button[data-testid="stBaseButton-secondary"]:hover {{
+        background: linear-gradient(145deg, {NETEASE_LIGHT} 0%, {NETEASE_LIGHTER} 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        border-color: rgba(194, 12, 12, 0.3);
+        color: {NETEASE_WHITE};
+    }}
+    
+    button[data-testid="stBaseButton-secondary"]:active {{
+        transform: translateY(0);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }}
+    
+    button[data-testid="stBaseButton-primary"] {{
+        background: linear-gradient(145deg, {NETEASE_RED_LIGHT} 0%, {NETEASE_RED} 100%);
         border: none;
-        border-radius: 20px;
+        border-radius: 10px;
         padding: 10px 20px;
         color: {NETEASE_WHITE};
-        width: 100%;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(194, 12, 12, 0.3);
     }}
     
-    .search-box:focus {{
-        outline: none;
-        box-shadow: 0 0 0 2px {NETEASE_RED};
+    button[data-testid="stBaseButton-primary"]:hover {{
+        background: linear-gradient(145deg, {NETEASE_RED} 0%, {NETEASE_RED_DARK} 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(194, 12, 12, 0.5);
+    }}
+    
+    button[data-testid="stBaseButton-primary"]:active {{
+        transform: translateY(0);
+        box-shadow: 0 4px 15px rgba(194, 12, 12, 0.4);
+    }}
+    
+    div[data-testid="stTextInput"] > div:first-child {{
+        background: linear-gradient(145deg, {NETEASE_DARK} 0%, {NETEASE_LIGHT} 100%);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 25px;
+        transition: all 0.3s ease;
+    }}
+    
+    div[data-testid="stTextInput"] > div:first-child:focus-within {{
+        border-color: {NETEASE_RED};
+        box-shadow: 0 0 0 3px rgba(194, 12, 12, 0.2),
+                    0 4px 15px rgba(0,0,0,0.3);
+    }}
+    
+    input {{
+        color: {NETEASE_WHITE} !important;
+        background-color: transparent !important;
+    }}
+    
+    input::placeholder {{
+        color: {NETEASE_GRAY} !important;
+    }}
+    
+    div[data-testid="stHorizontalBlock"] {{
+        gap: 12px;
+    }}
+    
+    hr {{
+        border: none;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+        margin: 20px 0;
+    }}
+    
+    .stTabs [data-baseweb="tab-list"] {{
+        gap: 8px;
+        background: linear-gradient(90deg, rgba(42, 42, 42, 0.5) 0%, rgba(53, 53, 53, 0.5) 100%);
+        border-radius: 12px;
+        padding: 6px;
+        border: 1px solid rgba(255,255,255,0.05);
+    }}
+    
+    .stTabs [data-baseweb="tab"] {{
+        background: transparent;
+        border-radius: 8px;
+        padding: 12px 24px;
+        color: {NETEASE_GRAY};
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+    }}
+    
+    .stTabs [data-baseweb="tab"]:hover {{
+        background: rgba(255,255,255,0.05);
+        color: {NETEASE_WHITE_OFF};
+    }}
+    
+    .stTabs [aria-selected="true"] {{
+        background: linear-gradient(145deg, {NETEASE_RED} 0%, {NETEASE_RED_DARK} 100%) !important;
+        color: {NETEASE_WHITE} !important;
+        box-shadow: 0 4px 15px rgba(194, 12, 12, 0.4);
+    }}
+    
+    .stExpander {{
+        background: linear-gradient(145deg, rgba(31, 31, 31, 0.8) 0%, rgba(26, 26, 26, 0.8) 100%);
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: 12px;
+        margin-bottom: 12px;
+        transition: all 0.3s ease;
+    }}
+    
+    .stExpander:hover {{
+        border-color: rgba(194, 12, 12, 0.2);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }}
+    
+    div[data-testid="stExpander"] details {{
+        border-radius: 12px;
+    }}
+    
+    div[data-testid="stExpander"] summary {{
+        background: transparent;
+        border-radius: 12px;
+        padding: 16px 20px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }}
+    
+    div[data-testid="stExpander"] summary:hover {{
+        background: rgba(255,255,255,0.03);
     }}
     
     .song-row {{
         display: flex;
         align-items: center;
-        padding: 12px 15px;
-        border-bottom: 1px solid #2A2A2A;
-        transition: background-color 0.2s ease;
+        padding: 14px 18px;
+        border-bottom: 1px solid rgba(255,255,255,0.03);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 8px;
+        margin: 4px 0;
     }}
     
     .song-row:hover {{
-        background-color: #252525;
+        background: linear-gradient(90deg, rgba(194, 12, 12, 0.15) 0%, rgba(42, 42, 42, 0.5) 100%);
+        transform: translateX(5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
     }}
     
-    .like-btn {{
-        color: {NETEASE_GRAY};
-        cursor: pointer;
-        font-size: 18px;
-        transition: color 0.3s ease;
+    .song-row img {{
+        border-radius: 8px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
     }}
     
-    .like-btn.liked {{
-        color: {NETEASE_RED};
+    .song-row:hover img {{
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }}
+    
+    h1, h2, h3 {{
+        background: linear-gradient(90deg, {NETEASE_WHITE} 0%, {NETEASE_GRAY_LIGHT} 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }}
+    
+    h1 {{
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        margin-bottom: 24px;
+    }}
+    
+    h2 {{
+        font-weight: 600;
+        margin-bottom: 16px;
     }}
     
     .playlist-cover {{
         width: 100%;
         aspect-ratio: 1;
-        background-color: {NETEASE_LIGHT};
-        border-radius: 8px;
+        background: linear-gradient(135deg, {NETEASE_DARK} 0%, {NETEASE_LIGHT} 100%);
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 40px;
+        font-size: 48px;
         color: {NETEASE_GRAY};
+        border: 1px solid rgba(255,255,255,0.05);
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+    }}
+    
+    .playlist-cover::before {{
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(194, 12, 12, 0.1) 0%, transparent 50%);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+    }}
+    
+    .playlist-cover:hover::before {{
+        opacity: 1;
+    }}
+    
+    .playlist-cover:hover {{
+        transform: scale(1.05);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        border-color: rgba(194, 12, 12, 0.3);
     }}
     
     .main-content {{
-        padding-bottom: 100px;
+        padding-bottom: 120px;
     }}
     
     div[data-testid="stVerticalBlock"] > div:first-child {{
-        padding-bottom: 100px;
+        padding-bottom: 120px;
+    }}
+    
+    div[data-testid="stSlider"] {{
+        padding: 8px 0;
+    }}
+    
+    div[data-testid="stSlider"] > div:first-child {{
+        background: linear-gradient(90deg, #2A2A2A 0%, #353535 100%);
+        border-radius: 10px;
+        padding: 6px 12px;
+    }}
+    
+    @keyframes pulse-glow {{
+        0%, 100% {{
+            box-shadow: 0 0 20px rgba(194, 12, 12, 0.3);
+        }}
+        50% {{
+            box-shadow: 0 0 40px rgba(194, 12, 12, 0.5);
+        }}
+    }}
+    
+    .playing-indicator {{
+        animation: pulse-glow 2s ease-in-out infinite;
+    }}
+    
+    @keyframes slideUp {{
+        from {{
+            opacity: 0;
+            transform: translateY(20px);
+        }}
+        to {{
+            opacity: 1;
+            transform: translateY(0);
+        }}
+    }}
+    
+    .animate-slide-up {{
+        animation: slideUp 0.5s ease-out forwards;
+    }}
+    
+    @keyframes fadeIn {{
+        from {{ opacity: 0; }}
+        to {{ opacity: 1; }}
+    }}
+    
+    .animate-fade-in {{
+        animation: fadeIn 0.6s ease-out forwards;
+    }}
+    
+    ::-webkit-scrollbar {{
+        width: 8px;
+        height: 8px;
+    }}
+    
+    ::-webkit-scrollbar-track {{
+        background: rgba(255,255,255,0.03);
+        border-radius: 4px;
+    }}
+    
+    ::-webkit-scrollbar-thumb {{
+        background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 100%);
+        border-radius: 4px;
+        transition: background 0.3s ease;
+    }}
+    
+    ::-webkit-scrollbar-thumb:hover {{
+        background: linear-gradient(180deg, {NETEASE_RED} 0%, {NETEASE_RED_DARK} 100%);
+    }}
+    
+    div[data-testid="stMarkdownContainer"] p {{
+        transition: color 0.3s ease;
+    }}
+    
+    .stSuccess, .stInfo, .stWarning, .stError {{
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }}
+    
+    .stSuccess {{
+        background: linear-gradient(90deg, rgba(34, 197, 94, 0.2) 0%, rgba(34, 197, 94, 0.1) 100%);
+        border-left: 4px solid #22C55E;
+    }}
+    
+    .stInfo {{
+        background: linear-gradient(90deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.1) 100%);
+        border-left: 4px solid #3B82F6;
+    }}
+    
+    .stWarning {{
+        background: linear-gradient(90deg, rgba(245, 158, 11, 0.2) 0%, rgba(245, 158, 11, 0.1) 100%);
+        border-left: 4px solid #F59E0B;
+    }}
+    
+    .stError {{
+        background: linear-gradient(90deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.1) 100%);
+        border-left: 4px solid #EF4444;
     }}
 </style>
 """
