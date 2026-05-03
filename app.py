@@ -146,8 +146,22 @@ def save_all_data():
 NETEASE_RED = "#C20C0C"
 NETEASE_RED_LIGHT = "#E3242B"
 NETEASE_RED_DARK = "#9B0A0A"
-NETEASE_DARK = "#1F1F1F"
-NETEASE_DARKER = "#181818"
+
+BG_MAIN = "#1E1E2E"
+BG_MAIN_LIGHT = "#252538"
+BG_MAIN_DARK = "#1A1A28"
+BG_ACCENT = "#2D2D40"
+
+CARD_BG = "#28283A"
+CARD_BG_LIGHT = "#303045"
+CARD_BORDER = "rgba(255,255,255,0.08)"
+
+SIDEBAR_BG = "#161623"
+SIDEBAR_BG_LIGHT = "#1C1C2D"
+
+PLAYER_BG = "#1A1A28"
+PLAYER_BG_DARK = "#14141F"
+
 NETEASE_LIGHT = "#2A2A2A"
 NETEASE_LIGHTER = "#353535"
 NETEASE_GRAY = "#999999"
@@ -158,24 +172,61 @@ NETEASE_WHITE_OFF = "#E8E8E8"
 CSS = f"""
 <style>
     .stApp {{
-        background: linear-gradient(135deg, #121212 0%, #1A1A1A 50%, #1F1F1F 100%);
+        background: 
+            radial-gradient(ellipse at 20% 20%, rgba(194, 12, 12, 0.08) 0%, transparent 50%),
+            radial-gradient(ellipse at 80% 80%, rgba(227, 36, 43, 0.05) 0%, transparent 40%),
+            radial-gradient(ellipse at 50% 50%, rgba(45, 45, 64, 0.3) 0%, transparent 60%),
+            linear-gradient(135deg, {BG_MAIN_DARK} 0%, {BG_MAIN} 35%, {BG_MAIN_LIGHT} 70%, {BG_ACCENT} 100%);
         color: {NETEASE_WHITE};
         min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+    }}
+    
+    .stApp::before {{
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: 
+            radial-gradient(circle at 10% 10%, rgba(255,255,255,0.02) 0%, transparent 30%),
+            radial-gradient(circle at 90% 90%, rgba(255,255,255,0.015) 0%, transparent 25%),
+            radial-gradient(circle at 50% 30%, rgba(194, 12, 12, 0.03) 0%, transparent 40%);
+        pointer-events: none;
+        z-index: 0;
     }}
     
     .main .block-container {{
         padding-bottom: 120px;
+        position: relative;
+        z-index: 1;
     }}
     
     section[data-testid="stSidebar"] {{
-        background: linear-gradient(180deg, {NETEASE_DARKER} 0%, {NETEASE_DARK} 100%);
+        background: 
+            radial-gradient(ellipse at 50% 10%, rgba(194, 12, 12, 0.1) 0%, transparent 40%),
+            linear-gradient(180deg, {SIDEBAR_BG} 0%, {SIDEBAR_BG_LIGHT} 50%, {BG_MAIN_DARK} 100%);
         width: 260px !important;
-        border-right: 1px solid rgba(255,255,255,0.05);
-        box-shadow: 2px 0 15px rgba(0,0,0,0.3);
+        border-right: 1px solid rgba(255,255,255,0.06);
+        box-shadow: 4px 0 20px rgba(0,0,0,0.25);
+        position: relative;
+        z-index: 100;
+    }}
+    
+    section[data-testid="stSidebar"]::before {{
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(194, 12, 12, 0.3), transparent);
     }}
     
     section[data-testid="stSidebar"] > div:first-child {{
-        background: linear-gradient(180deg, {NETEASE_DARKER} 0%, {NETEASE_DARK} 100%);
+        background: transparent;
     }}
     
     .sidebar-content {{
@@ -234,15 +285,20 @@ CSS = f"""
     }}
     
     .music-card {{
-        background: linear-gradient(145deg, {NETEASE_DARK} 0%, {NETEASE_LIGHT} 100%);
-        border-radius: 16px;
-        padding: 16px;
+        background: 
+            radial-gradient(ellipse at 30% 20%, rgba(194, 12, 12, 0.08) 0%, transparent 50%),
+            linear-gradient(145deg, {CARD_BG} 0%, {CARD_BG_LIGHT} 100%);
+        border-radius: 18px;
+        padding: 18px;
         margin: 12px;
         transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         cursor: pointer;
-        border: 1px solid rgba(255,255,255,0.05);
+        border: 1px solid {CARD_BORDER};
         position: relative;
         overflow: hidden;
+        box-shadow: 
+            0 4px 15px rgba(0,0,0,0.2),
+            inset 0 1px 0 rgba(255,255,255,0.05);
     }}
     
     .music-card::before {{
@@ -252,7 +308,7 @@ CSS = f"""
         left: 0;
         right: 0;
         bottom: 0;
-        background: linear-gradient(135deg, rgba(194, 12, 12, 0.1) 0%, transparent 50%);
+        background: linear-gradient(135deg, rgba(194, 12, 12, 0.15) 0%, transparent 50%);
         opacity: 0;
         transition: opacity 0.4s ease;
         pointer-events: none;
@@ -263,20 +319,22 @@ CSS = f"""
     }}
     
     .music-card:hover {{
-        transform: translateY(-8px) scale(1.02);
-        box-shadow: 0 20px 40px rgba(0,0,0,0.4),
-                    0 0 30px rgba(194, 12, 12, 0.15);
-        border-color: rgba(194, 12, 12, 0.3);
+        transform: translateY(-10px) scale(1.03);
+        box-shadow: 
+            0 25px 50px rgba(0,0,0,0.35),
+            0 0 40px rgba(194, 12, 12, 0.2),
+            inset 0 1px 0 rgba(255,255,255,0.1);
+        border-color: rgba(194, 12, 12, 0.35);
     }}
     
     .music-card img {{
-        border-radius: 12px;
+        border-radius: 14px;
         transition: transform 0.4s ease, box-shadow 0.4s ease;
     }}
     
     .music-card:hover img {{
-        transform: scale(1.05);
-        box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        transform: scale(1.08);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.35);
     }}
     
     .player-bar {{
@@ -285,15 +343,19 @@ CSS = f"""
         left: 0;
         right: 0;
         height: 100px;
-        background: linear-gradient(180deg, rgba(31, 31, 31, 0.95) 0%, rgba(24, 24, 24, 0.98) 100%);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
+        background: 
+            radial-gradient(ellipse at 50% 0%, rgba(194, 12, 12, 0.08) 0%, transparent 40%),
+            linear-gradient(180deg, rgba(26, 26, 40, 0.96) 0%, rgba(20, 20, 31, 0.98) 100%);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
         border-top: 1px solid rgba(255,255,255,0.08);
         z-index: 9999;
         display: flex;
         align-items: center;
         padding: 0 24px;
-        box-shadow: 0 -5px 30px rgba(0,0,0,0.5);
+        box-shadow: 
+            0 -8px 40px rgba(0,0,0,0.4),
+            0 -1px 0 rgba(194, 12, 12, 0.15);
     }}
     
     .player-bar::before {{
@@ -436,63 +498,97 @@ CSS = f"""
     }}
     
     button[data-testid="stBaseButton-secondary"] {{
-        background: linear-gradient(145deg, {NETEASE_DARK} 0%, {NETEASE_LIGHT} 100%);
-        border: 1px solid rgba(255,255,255,0.1);
-        border-radius: 10px;
-        padding: 10px 20px;
+        background: 
+            radial-gradient(ellipse at 30% 30%, rgba(194, 12, 12, 0.05) 0%, transparent 50%),
+            linear-gradient(145deg, {CARD_BG} 0%, {CARD_BG_LIGHT} 100%);
+        border: 1px solid {CARD_BORDER};
+        border-radius: 12px;
+        padding: 12px 24px;
         color: {NETEASE_WHITE_OFF};
         font-weight: 500;
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         position: relative;
         overflow: hidden;
+        box-shadow: 
+            0 2px 8px rgba(0,0,0,0.15),
+            inset 0 1px 0 rgba(255,255,255,0.05);
     }}
     
     button[data-testid="stBaseButton-secondary"]:hover {{
-        background: linear-gradient(145deg, {NETEASE_LIGHT} 0%, {NETEASE_LIGHTER} 100%);
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-        border-color: rgba(194, 12, 12, 0.3);
+        background: 
+            radial-gradient(ellipse at 30% 30%, rgba(194, 12, 12, 0.1) 0%, transparent 50%),
+            linear-gradient(145deg, {CARD_BG_LIGHT} 0%, {BG_ACCENT} 100%);
+        transform: translateY(-3px);
+        box-shadow: 
+            0 10px 25px rgba(0,0,0,0.25),
+            0 0 20px rgba(194, 12, 12, 0.1),
+            inset 0 1px 0 rgba(255,255,255,0.08);
+        border-color: rgba(194, 12, 12, 0.35);
         color: {NETEASE_WHITE};
     }}
     
     button[data-testid="stBaseButton-secondary"]:active {{
-        transform: translateY(0);
-        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        transform: translateY(-1px);
+        box-shadow: 
+            0 5px 15px rgba(0,0,0,0.2),
+            inset 0 1px 0 rgba(255,255,255,0.05);
     }}
     
     button[data-testid="stBaseButton-primary"] {{
-        background: linear-gradient(145deg, {NETEASE_RED_LIGHT} 0%, {NETEASE_RED} 100%);
+        background: 
+            radial-gradient(ellipse at 30% 30%, rgba(255,255,255,0.2) 0%, transparent 50%),
+            linear-gradient(145deg, {NETEASE_RED_LIGHT} 0%, {NETEASE_RED} 100%);
         border: none;
-        border-radius: 10px;
-        padding: 10px 20px;
+        border-radius: 12px;
+        padding: 12px 24px;
         color: {NETEASE_WHITE};
         font-weight: 600;
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        box-shadow: 0 4px 15px rgba(194, 12, 12, 0.3);
+        box-shadow: 
+            0 4px 15px rgba(194, 12, 12, 0.35),
+            0 0 20px rgba(194, 12, 12, 0.15),
+            inset 0 1px 0 rgba(255,255,255,0.2);
     }}
     
     button[data-testid="stBaseButton-primary"]:hover {{
-        background: linear-gradient(145deg, {NETEASE_RED} 0%, {NETEASE_RED_DARK} 100%);
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(194, 12, 12, 0.5);
+        background: 
+            radial-gradient(ellipse at 30% 30%, rgba(255,255,255,0.25) 0%, transparent 50%),
+            linear-gradient(145deg, {NETEASE_RED} 0%, {NETEASE_RED_DARK} 100%);
+        transform: translateY(-3px);
+        box-shadow: 
+            0 10px 30px rgba(194, 12, 12, 0.5),
+            0 0 40px rgba(194, 12, 12, 0.25),
+            inset 0 1px 0 rgba(255,255,255,0.25);
     }}
     
     button[data-testid="stBaseButton-primary"]:active {{
-        transform: translateY(0);
-        box-shadow: 0 4px 15px rgba(194, 12, 12, 0.4);
+        transform: translateY(-1px);
+        box-shadow: 
+            0 5px 20px rgba(194, 12, 12, 0.4),
+            inset 0 1px 0 rgba(255,255,255,0.15);
     }}
     
     div[data-testid="stTextInput"] > div:first-child {{
-        background: linear-gradient(145deg, {NETEASE_DARK} 0%, {NETEASE_LIGHT} 100%);
-        border: 1px solid rgba(255,255,255,0.1);
+        background: 
+            radial-gradient(ellipse at 10% 50%, rgba(194, 12, 12, 0.03) 0%, transparent 40%),
+            linear-gradient(145deg, {CARD_BG} 0%, {CARD_BG_LIGHT} 100%);
+        border: 1px solid {CARD_BORDER};
         border-radius: 25px;
         transition: all 0.3s ease;
+        box-shadow: 
+            inset 0 2px 4px rgba(0,0,0,0.1),
+            0 1px 0 rgba(255,255,255,0.03);
     }}
     
     div[data-testid="stTextInput"] > div:first-child:focus-within {{
-        border-color: {NETEASE_RED};
-        box-shadow: 0 0 0 3px rgba(194, 12, 12, 0.2),
-                    0 4px 15px rgba(0,0,0,0.3);
+        border-color: rgba(194, 12, 12, 0.5);
+        box-shadow: 
+            0 0 0 3px rgba(194, 12, 12, 0.15),
+            0 4px 15px rgba(0,0,0,0.2),
+            inset 0 2px 4px rgba(0,0,0,0.1);
+        background: 
+            radial-gradient(ellipse at 10% 50%, rgba(194, 12, 12, 0.06) 0%, transparent 40%),
+            linear-gradient(145deg, {CARD_BG} 0%, {CARD_BG_LIGHT} 100%);
     }}
     
     input {{
@@ -511,50 +607,68 @@ CSS = f"""
     hr {{
         border: none;
         height: 1px;
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-        margin: 20px 0;
+        background: linear-gradient(90deg, transparent, rgba(194, 12, 12, 0.2), rgba(255,255,255,0.1), rgba(194, 12, 12, 0.2), transparent);
+        margin: 24px 0;
     }}
     
     .stTabs [data-baseweb="tab-list"] {{
         gap: 8px;
-        background: linear-gradient(90deg, rgba(42, 42, 42, 0.5) 0%, rgba(53, 53, 53, 0.5) 100%);
-        border-radius: 12px;
-        padding: 6px;
-        border: 1px solid rgba(255,255,255,0.05);
+        background: 
+            radial-gradient(ellipse at 50% 0%, rgba(194, 12, 12, 0.05) 0%, transparent 40%),
+            linear-gradient(90deg, {CARD_BG} 0%, {CARD_BG_LIGHT} 100%);
+        border-radius: 14px;
+        padding: 8px;
+        border: 1px solid {CARD_BORDER};
+        box-shadow: 
+            0 4px 15px rgba(0,0,0,0.15),
+            inset 0 1px 0 rgba(255,255,255,0.05);
     }}
     
     .stTabs [data-baseweb="tab"] {{
         background: transparent;
-        border-radius: 8px;
-        padding: 12px 24px;
+        border-radius: 10px;
+        padding: 14px 28px;
         color: {NETEASE_GRAY};
         font-weight: 500;
-        transition: all 0.3s ease;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         border: none;
     }}
     
     .stTabs [data-baseweb="tab"]:hover {{
-        background: rgba(255,255,255,0.05);
+        background: rgba(194, 12, 12, 0.08);
         color: {NETEASE_WHITE_OFF};
     }}
     
     .stTabs [aria-selected="true"] {{
-        background: linear-gradient(145deg, {NETEASE_RED} 0%, {NETEASE_RED_DARK} 100%) !important;
+        background: 
+            radial-gradient(ellipse at 30% 30%, rgba(255,255,255,0.15) 0%, transparent 50%),
+            linear-gradient(145deg, {NETEASE_RED_LIGHT} 0%, {NETEASE_RED} 100%) !important;
         color: {NETEASE_WHITE} !important;
-        box-shadow: 0 4px 15px rgba(194, 12, 12, 0.4);
+        box-shadow: 
+            0 4px 15px rgba(194, 12, 12, 0.4),
+            0 0 20px rgba(194, 12, 12, 0.2),
+            inset 0 1px 0 rgba(255,255,255,0.2);
     }}
     
     .stExpander {{
-        background: linear-gradient(145deg, rgba(31, 31, 31, 0.8) 0%, rgba(26, 26, 26, 0.8) 100%);
-        border: 1px solid rgba(255,255,255,0.05);
-        border-radius: 12px;
-        margin-bottom: 12px;
-        transition: all 0.3s ease;
+        background: 
+            radial-gradient(ellipse at 10% 10%, rgba(194, 12, 12, 0.04) 0%, transparent 40%),
+            linear-gradient(145deg, {CARD_BG} 0%, {CARD_BG_LIGHT} 100%);
+        border: 1px solid {CARD_BORDER};
+        border-radius: 14px;
+        margin-bottom: 16px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 
+            0 4px 15px rgba(0,0,0,0.15),
+            inset 0 1px 0 rgba(255,255,255,0.05);
     }}
     
     .stExpander:hover {{
-        border-color: rgba(194, 12, 12, 0.2);
-        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        border-color: rgba(194, 12, 12, 0.3);
+        box-shadow: 
+            0 8px 25px rgba(0,0,0,0.2),
+            0 0 20px rgba(194, 12, 12, 0.1),
+            inset 0 1px 0 rgba(255,255,255,0.08);
     }}
     
     div[data-testid="stExpander"] details {{
@@ -576,31 +690,38 @@ CSS = f"""
     .song-row {{
         display: flex;
         align-items: center;
-        padding: 14px 18px;
-        border-bottom: 1px solid rgba(255,255,255,0.03);
+        padding: 16px 20px;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        border-radius: 8px;
-        margin: 4px 0;
+        border-radius: 10px;
+        margin: 6px 0;
+        background: transparent;
     }}
     
     .song-row:hover {{
-        background: linear-gradient(90deg, rgba(194, 12, 12, 0.15) 0%, rgba(42, 42, 42, 0.5) 100%);
-        transform: translateX(5px);
-        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        background: 
+            radial-gradient(ellipse at 5% 50%, rgba(194, 12, 12, 0.12) 0%, transparent 40%),
+            linear-gradient(90deg, {CARD_BG} 0%, {CARD_BG_LIGHT} 100%);
+        transform: translateX(8px);
+        box-shadow: 
+            0 6px 20px rgba(0,0,0,0.25),
+            0 0 15px rgba(194, 12, 12, 0.08),
+            inset 0 1px 0 rgba(255,255,255,0.05);
+        border-bottom-color: transparent;
     }}
     
     .song-row img {{
-        border-radius: 8px;
+        border-radius: 10px;
         transition: transform 0.3s ease, box-shadow 0.3s ease;
     }}
     
     .song-row:hover img {{
-        transform: scale(1.1);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        transform: scale(1.12);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.35);
     }}
     
     h1, h2, h3 {{
-        background: linear-gradient(90deg, {NETEASE_WHITE} 0%, {NETEASE_GRAY_LIGHT} 100%);
+        background: linear-gradient(90deg, {NETEASE_WHITE} 0%, {NETEASE_GRAY_LIGHT} 50%, rgba(194, 12, 12, 0.8) 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -609,28 +730,34 @@ CSS = f"""
     h1 {{
         font-weight: 700;
         letter-spacing: -0.5px;
-        margin-bottom: 24px;
+        margin-bottom: 28px;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.2);
     }}
     
     h2 {{
         font-weight: 600;
-        margin-bottom: 16px;
+        margin-bottom: 20px;
     }}
     
     .playlist-cover {{
         width: 100%;
         aspect-ratio: 1;
-        background: linear-gradient(135deg, {NETEASE_DARK} 0%, {NETEASE_LIGHT} 100%);
-        border-radius: 12px;
+        background: 
+            radial-gradient(ellipse at 30% 20%, rgba(194, 12, 12, 0.15) 0%, transparent 50%),
+            linear-gradient(135deg, {CARD_BG} 0%, {CARD_BG_LIGHT} 100%);
+        border-radius: 16px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 48px;
+        font-size: 52px;
         color: {NETEASE_GRAY};
-        border: 1px solid rgba(255,255,255,0.05);
-        transition: all 0.4s ease;
+        border: 1px solid {CARD_BORDER};
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         position: relative;
         overflow: hidden;
+        box-shadow: 
+            0 4px 15px rgba(0,0,0,0.2),
+            inset 0 1px 0 rgba(255,255,255,0.05);
     }}
     
     .playlist-cover::before {{
@@ -640,7 +767,7 @@ CSS = f"""
         left: 0;
         right: 0;
         bottom: 0;
-        background: linear-gradient(135deg, rgba(194, 12, 12, 0.1) 0%, transparent 50%);
+        background: linear-gradient(135deg, rgba(194, 12, 12, 0.2) 0%, transparent 50%);
         opacity: 0;
         transition: opacity 0.4s ease;
     }}
@@ -650,9 +777,12 @@ CSS = f"""
     }}
     
     .playlist-cover:hover {{
-        transform: scale(1.05);
-        box-shadow: 0 15px 35px rgba(0,0,0,0.4);
-        border-color: rgba(194, 12, 12, 0.3);
+        transform: scale(1.06);
+        box-shadow: 
+            0 20px 45px rgba(0,0,0,0.35),
+            0 0 35px rgba(194, 12, 12, 0.15),
+            inset 0 1px 0 rgba(255,255,255,0.1);
+        border-color: rgba(194, 12, 12, 0.35);
     }}
     
     .main-content {{
@@ -668,9 +798,15 @@ CSS = f"""
     }}
     
     div[data-testid="stSlider"] > div:first-child {{
-        background: linear-gradient(90deg, #2A2A2A 0%, #353535 100%);
-        border-radius: 10px;
-        padding: 6px 12px;
+        background: 
+            radial-gradient(ellipse at 10% 50%, rgba(194, 12, 12, 0.03) 0%, transparent 40%),
+            linear-gradient(90deg, {CARD_BG} 0%, {CARD_BG_LIGHT} 100%);
+        border-radius: 12px;
+        padding: 8px 14px;
+        border: 1px solid {CARD_BORDER};
+        box-shadow: 
+            inset 0 2px 4px rgba(0,0,0,0.1),
+            0 1px 0 rgba(255,255,255,0.03);
     }}
     
     @keyframes pulse-glow {{
